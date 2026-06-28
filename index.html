@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>proxy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+
+    <div id="auth-screen" class="flex items-center justify-center min-h-screen">
+        <div class="bg-slate-800 p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-700">
+            <div class="flex items-center gap-2 mb-6 justify-center">
+                <i data-lucide="layers" class="w-8 h-8 text-indigo-500"></i>
+                <h1 class="text-3xl font-bold tracking-wider text-indigo-400">proxy</h1>
+            </div>
+            <h2 id="auth-title" class="text-xl font-semibold mb-4 text-center">Create an Account</h2>
+            
+            <form id="auth-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-1">Username</label>
+                    <input type="text" id="username" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-1">Password</label>
+                    <input type="password" id="password" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <button type="submit" id="auth-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-lg transition-colors mt-2">
+                    Sign Up
+                </button>
+            </form>
+            <p class="text-sm text-slate-400 text-center mt-4">
+                <button id="toggle-auth" class="text-indigo-400 hover:underline">Already have an account? Log In</button>
+            </p>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="hidden flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between p-4">
+            <div class="space-y-6">
+                <div class="flex items-center gap-2 px-2 py-3">
+                    <i data-lucide="layers" class="w-6 h-6 text-indigo-500"></i>
+                    <span class="text-xl font-bold text-indigo-400 tracking-wider">proxy</span>
+                </div>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('feed')" class="nav-link w-full flex items-center gap-3 px-4 py-2.5 rounded-lg bg-indigo-600 text-white font-medium transition-colors">
+                        <i data-lucide="layout-grid" class="w-5 h-5"></i> Public Feed
+                    </button>
+                    <button onclick="switchTab('upload')" class="nav-link w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                        <i data-lucide="upload-cloud" class="w-5 h-5"></i> Upload Package
+                    </button>
+                    <button onclick="switchTab('settings')" class="nav-link w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                        <i data-lucide="settings" class="w-5 h-5"></i> Settings
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="border-t border-slate-800 pt-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-sm font-bold text-white" id="user-avatar">
+                        U
+                    </div>
+                    <span id="current-user-display" class="font-medium text-sm text-slate-200">Username</span>
+                </div>
+                <button onclick="logout()" class="text-slate-500 hover:text-red-400 p-1 rounded transition-colors" title="Logout">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto bg-slate-900 p-8">
+            
+            <section id="tab-feed" class="tab-content space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold">Share Files</h2>
+                    <p class="text-slate-400 text-sm">Explore and download packages shared by the community.</p>
+                </div>
+                <div id="packages-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+            </section>
+
+            <section id="tab-upload" class="tab-content hidden space-y-6 max-w-2xl">
+                <div>
+                    <h2 class="text-3xl font-bold">Upload Unity Package</h2>
+                    <p class="text-slate-400 text-sm">Publish your `.unitypackage` asset for others to see.</p>
+                </div>
+                <form id="upload-form" class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Package Name</label>
+                        <input type="text" id="pkg-name" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Description</label>
+                        <textarea id="pkg-desc" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-indigo-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Select Unity Package File (.unitypackage)</label>
+                        <input type="file" id="pkg-file" accept=".unitypackage" required class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+                    </div>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-2 rounded-lg transition-colors">
+                        Publish Package
+                    </button>
+                </form>
+            </section>
+
+            <section id="tab-settings" class="tab-content hidden space-y-6 max-w-2xl">
+                <div>
+                    <h2 class="text-3xl font-bold">Account Settings</h2>
+                    <p class="text-slate-400 text-sm">Manage your profile configurations.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-200 mb-2">Display Preferences</h3>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 bg-slate-900 border-slate-700 rounded focus:ring-indigo-500">
+                            <span>Enable Dark Mode Accent Colors [Dont work]</span>
+                        </label>
+                    </div>
+                    <hr class="border-slate-700">
+                    <div>
+                        <h3 class="text-lg font-semibold text-red-400 mb-2">Danger Zone</h3>
+                        <button onclick="clearAllData()" class="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-700/50 font-medium px-4 py-2 rounded-lg transition-colors">
+                            Reset All Local Database Storage
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Database State Initialization ---
+        let db = JSON.parse(localStorage.getItem('proxy_db')) || { users: [], packages: [] };
+        let currentUser = JSON.parse(sessionStorage.getItem('proxy_session')) || null;
+        let isSignUpMode = true;
+
+        function saveDB() {
+            try {
+                localStorage.setItem('proxy_db', JSON.stringify(db));
+            } catch (e) {
+                alert("Storage limit exceeded! Because this operates fully inside your web browser, file packages must stay under roughly 5MB total across the database.");
+            }
+        }
+
+        // --- Authentication Logic ---
+        const authScreen = document.getElementById('auth-screen');
+        const dashboardScreen = document.getElementById('dashboard-screen');
+        const authForm = document.getElementById('auth-form');
+        const toggleAuthBtn = document.getElementById('toggle-auth');
+        const authTitle = document.getElementById('auth-title');
+        const authBtn = document.getElementById('auth-btn');
+
+        toggleAuthBtn.addEventListener('click', () => {
+            isSignUpMode = !isSignUpMode;
+            authTitle.innerText = isSignUpMode ? "Create an Account" : "Welcome Back";
+            authBtn.innerText = isSignUpMode ? "Sign Up" : "Log In";
+            toggleAuthBtn.innerText = isSignUpMode ? "Already have an account? Log In" : "Don't have an account? Sign Up";
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (isSignUpMode) {
+                if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                    alert('Username already taken!');
+                    return;
+                }
+                const newUser = { username, password };
+                db.users.push(newUser);
+                saveDB();
+                currentUser = newUser;
+            } else {
+                const user = db.users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    alert('Invalid username or password.');
+                    return;
+                }
+                currentUser = user;
+            }
+
+            sessionStorage.setItem('proxy_session', JSON.stringify(currentUser));
+            authForm.reset();
+            checkSession();
+        });
+
+        function logout() {
+            sessionStorage.removeItem('proxy_session');
+            currentUser = null;
+            checkSession();
+        }
+
+        function checkSession() {
+            if (currentUser) {
+                authScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+                document.getElementById('current-user-display').innerText = currentUser.username;
+                document.getElementById('user-avatar').innerText = currentUser.username.charAt(0).toUpperCase();
+                renderPackages();
+            } else {
+                authScreen.classList.remove('hidden');
+                dashboardScreen.classList.add('hidden');
+            }
+        }
+
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            // Highlight Active Sidebar Button
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-900', 'hover:text-white');
+            });
+            event.currentTarget.classList.add('bg-indigo-600', 'text-white');
+            event.currentTarget.classList.remove('text-slate-400', 'hover:bg-slate-900', 'hover:text-white');
+        }
+
+        // --- Package Handling & Actual Upload/Download Logic ---
+        const uploadForm = document.getElementById('upload-form');
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('pkg-file');
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            // Initialize a FileReader to capture actual file binary data
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const fileDataUrl = event.target.result;
+
+                const newPackage = {
+                    id: Date.now(),
+                    name: document.getElementById('pkg-name').value,
+                    description: document.getElementById('pkg-desc').value,
+                    fileName: file.name,
+                    fileSize: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
+                    fileData: fileDataUrl, // Content is stored natively inside database entry
+                    author: currentUser.username,
+                    date: new Date().toLocaleDateString()
+                };
+
+                db.packages.unshift(newPackage);
+                saveDB();
+                uploadForm.reset();
+                alert('Package published successfully!');
+                switchTab('feed');
+                renderPackages();
+            };
+
+            reader.readAsDataURL(file);
+        });
+
+        function renderPackages() {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = '';
+
+            if (db.packages.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 border border-dashed border-slate-700 rounded-xl">
+                        <i data-lucide="folder-open" class="w-12 h-12 text-slate-500 mx-auto mb-3"></i>
+                        <p class="text-slate-400">No packages have been uploaded yet.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            db.packages.forEach(pkg => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4 shadow-md flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-xl font-semibold text-white tracking-wide truncate max-w-[80%]">${pkg.name}</h3>
+                            <span class="text-xs bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 px-2 py-0.5 rounded-full font-mono">.unitypackage</span>
+                        </div>
+                        <p class="text-sm text-slate-400 line-clamp-3">${pkg.description}</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/60 p-2.5 rounded-lg text-xs space-y-1 font-mono text-slate-400 border border-slate-800">
+                            <div class="flex justify-between"><span>File:</span> <span class="text-slate-300 truncate max-w-[150px]">${pkg.fileName}</span></div>
+                            <div class="flex justify-between"><span>Size:</span> <span class="text-slate-300">${pkg.fileSize}</span></div>
+                            <div class="flex justify-between"><span>By:</span> <span class="text-indigo-400 font-bold">@${pkg.author}</span></div>
+                        </div>
+                        <button onclick="downloadPackage(${pkg.id})" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-medium py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download Asset
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Programmatically creates anchor tags to pull downloaded contents locally
+        function downloadPackage(id) {
+            const pkg = db.packages.find(p => p.id === id);
+            if (!pkg || !pkg.fileData) {
+                alert("Error: Package assembly file data missing.");
+                return;
+            }
+
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.href = pkg.fileData;
+            downloadAnchor.download = pkg.fileName;
+            
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        }
+
+        function clearAllData() {
+            if (confirm("Are you sure you what to dleate everything.")) {
+                localStorage.removeItem('proxy_db');
+                sessionStorage.removeItem('proxy_session');
+                db = { users: [], packages: [] };
+                currentUser = null;
+                checkSession();
+            }
+        }
+
+        // --- App Entry Point ---
+        window.onload = () => {
+            checkSession();
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
